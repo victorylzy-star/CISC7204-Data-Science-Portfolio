@@ -111,10 +111,10 @@ The budget model excludes 2,017 of the 7,369 main-analysis films because a posit
 
 ## Independent reproduction and follow-up review
 
-Use [REVIEW_TASKS.md](REVIEW_TASKS.md) for a practical walkthrough and feedback template. The real-phone review has been received; the updated analysis.html reader still needs a recheck. Human Python reproduction remains pending. A nontechnical reviewer can recheck the new reader; a reviewer with Python can attempt the reproduction task. Record what was actually done, including failures.
+Use [REVIEW_TASKS.md](REVIEW_TASKS.md) for a practical walkthrough and feedback template. The real-phone review has been received; the author has reported that the classmate found no further problems with the revised analysis.html reader. Human Python reproduction remains pending. A nontechnical reviewer can recheck the new reader; a reviewer with Python can attempt the reproduction task. Record what was actually done, including failures.
 
 ## Mobile analysis reader
 
 [Open the readable analysis page](https://victorylzy-star.github.io/CISC7204-Data-Science-Portfolio/analysis.html). It preserves the executed notebook tables and figures in a separate reading view, with horizontally scrollable table/code regions and collapsible source code. The original analysis.ipynb remains the executable source. This was added after an iPhone 13 reviewer reported clipped GitHub notebook tables in both Safari and WeChat.
 
-[Independent AI sub-agent reproduction report](AGENT_REPRODUCTION.md): pinned dependency installation, three scripts and the notebook passed in a separate environment. This is agent verification, not a human classmate execution. A human phone reviewer verified links and images, but did not execute Python. The new reading view still needs the reviewer's phone recheck.
+[Independent AI sub-agent reproduction report](AGENT_REPRODUCTION.md): pinned dependency installation, three scripts and the notebook passed in a separate environment. This is agent verification, not a human classmate execution. A human phone reviewer verified links and images, but did not execute Python. The author subsequently reported the classmate's no-problem confirmation for the revised reader; see PEER_REVIEW.md.

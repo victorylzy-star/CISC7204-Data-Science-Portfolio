@@ -55,3 +55,9 @@ An independent agent's cookie-free HTTP checks returned 200 with no login redire
 Phone-fix commit: https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/commit/7312ad6340c66cba48544637fcb76d337bccb9c8
 
 The updated reader was checked at a simulated 390-pixel viewport: all nine tables are horizontally scrollable regions; no full-page horizontal overflow was observed; keyboard interaction moved the first table. Actual iPhone touch rechecking remains pending.
+
+## Revised reader accepted — 28 November 2026
+
+After receiving the updated mobile analysis reader, the author reported: “同學反饋沒問題了” (the classmate reported no further problems). This closes the reported phone-reading issue through the supplied follow-up confirmation. No additional screenshot or per-browser breakdown was supplied for this recheck; those details are not inferred. The original issue was reported on iPhone 13 in Safari and WeChat. This acceptance concerns the revised reading experience, not a human Python execution.
+
+Evidence chain: original real-device clipping report → separate horizontally scrollable analysis reader → simulated scrolling check → classmate's no-problem follow-up. The fix commit is 7312ad6340c66cba48544637fcb76d337bccb9c8, followed by verification/log-cleanup commit 721d77ee4253709354357f45ba26d6a28f67be79.

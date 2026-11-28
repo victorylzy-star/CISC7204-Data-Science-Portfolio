@@ -20,3 +20,5 @@ Human follow-up: the author has now supplied actual iPhone 13 / Safari and WeCha
 AGENT_REPRODUCTION.md records a separate AI sub-agent run. analysis.html is generated from executed notebook outputs; 9 HTML tables and four figures are preserved. Per-region scrolling is implemented for tables and code. Real iPhone 13 feedback is recorded in PEER_REVIEW.md; rechecking the updated reader on that device is pending.
 
 Reader check: at a simulated viewport width of 390 pixels, all nine table regions had overflow-x:auto, the page had no horizontal overflow, and a UI Right-arrow input moved the first table horizontally by 40 pixels. This is a browser simulation, not a new iPhone touch test. Execution paths were redacted from displayed notebook/reader logs while retaining warning messages and all analytical results.
+
+Final supplied follow-up: on 28 November 2026 the author reported that the classmate found no further problems with the revised reader. No additional per-browser details were supplied. The actual phone issue and response are recorded in PEER_REVIEW.md; independent human Python execution remains unclaimed.
