@@ -10,7 +10,7 @@ This is a Team 02 collaborative project. My contributions were ANOVA, interactio
 
 ## Current status
 
-Analysis, website, formal Moodle registration and feedback-driven improvements are complete. The author supplied an iPhone 13 review in Safari and WeChat, then reported that the reviewer found no further problems after the mobile reader fix. A separate AI sub-agent reproduced the scripts and notebook. This is not described as human Python reproduction. Further research improvements are inflation adjustment and alternative-model sensitivity, not missing portfolio components.
+Analysis, website, formal Moodle registration and feedback-driven improvements are complete. The author supplied an iPhone 13 review in Safari and WeChat, then reported that the reviewer found no further problems after the mobile reader fix. A separate AI sub-agent reproduced the scripts and notebook. This is not described as human Python reproduction. The new reliability supplement now adds Welch tests, an estimable HC3 interaction test, same-sample budget comparisons and year-category sensitivity. Inflation adjustment and dependence-aware modelling remain future research improvements.
 
 ## File guide
 
@@ -67,6 +67,24 @@ Numeric coercion; removal of missing/non-positive runtime or gross; primary genr
 | Does a runtime association remain after budget adjustment? | R²≈0.452, n=5,352. 120–150 vs ≤90 coefficient≈0.221 log10 units → ratio≈1.66, 95% HC3 interval 1.42–1.96. | runtime_ratios.png; regression_HC3.csv. Same genre and budget in the model; not an arithmetic-mean dollar ratio or a causal effect. |
 
 Sample flow: **7,668 → 7,478 → 7,369 → 5,352**. The budget model excludes 2,017 main-analysis films without a positive recorded budget. Its coverage is 72.6% of the main sample, or 69.8% of raw records. The denominators differ.
+
+## Statistical reliability and same-sample sensitivity extension
+
+The [new computed report](ROBUSTNESS.md) and [mobile reading page](https://victorylzy-star.github.io/CISC7204-Data-Science-Portfolio/robustness.html) supplement the original notebook. Added on 28 November 2026 with AI assistance; these checks are not attributed to the original team report or presentation.
+
+- Median-centred Levene tests identify unequal spread. Welch ANOVA still detects runtime differences (F=130.179, p≈7.98×10⁻⁶⁹) and genre differences (F=122.122, p≈4.27×10⁻¹⁴⁵). The saved Tukey HSD output is not robust pairwise confirmation.
+- The original interaction design has 32 columns but rank 30. A full-rank observed-cell model tests 19 estimable departures from additivity: HC3 F(19,7339)=3.144, p≈4.54×10⁻⁶. This supports some non-additivity, not inference for unobserved combinations.
+- For 120–150 vs ≤90 minutes, the genre-adjusted ratio changes from 8.00 in all 7,369 films to 6.28 after restricting to 5,352 positive-budget films. Adding budget on those identical rows gives 1.66 (95% HC3 interval 1.42–1.96); adding release-year categories gives 1.64 (1.39–1.92). These are distinct sample and specification changes, not causal decompositions.
+
+Run the additional check after installing the existing requirements:
+
+```text
+python robustness.py
+```
+
+It regenerates ROBUSTNESS.md, robustness.html, assumption_tests.csv, observed_cells.csv, model_diagnostics.csv, sensitivity_comparison.csv/.png and robustness_summary.json beside the script. Original notebook outputs remain unchanged. Welch statistics are cross-checked against a second implementation; the estimable cell-model classical test reproduces the original nested F; same-row models are verified by row identity. No extra package is needed. Year categories are not inflation adjustment; pointwise intervals are not multiplicity-adjusted, and independence and sparse-cell limitations remain. This is AI-agent execution on Windows, not human independent reproduction.
+
+![Separate sample changes from budget adjustment](sensitivity_comparison.png)
 
 ## Figures
 

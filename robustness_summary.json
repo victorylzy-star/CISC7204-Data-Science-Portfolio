@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-28",
+  "python": "3.12.14",
+  "csv_sha256": "addcc5390a8ebca83ff24f8b8de9341ca21ed8572931fd0a055b7c212d21e142",
+  "one_way": [
+    {
+      "factor": "runtime_bin",
+      "n": 7369,
+      "groups": 4,
+      "classical_F": 129.1022273597487,
+      "classical_p": 1.6603521329740194e-81,
+      "welch_F": 130.17914503426636,
+      "welch_p": 7.984876838065819e-69,
+      "welch_df_num": 3.0,
+      "welch_df_denom": 810.0568045407471,
+      "median_levene_stat": 9.221988578816672,
+      "median_levene_p": 4.3725022130300726e-06
+    },
+    {
+      "factor": "primary_genre",
+      "n": 7369,
+      "groups": 8,
+      "classical_F": 123.69731985829908,
+      "classical_p": 1.5469429505469444e-172,
+      "welch_F": 122.1223821906721,
+      "welch_p": 4.268252434293582e-145,
+      "welch_df_num": 7.0,
+      "welch_df_denom": 1675.1258767033858,
+      "median_levene_stat": 5.827061553295734,
+      "median_levene_p": 9.281769251644482e-07
+    }
+  ],
+  "interaction": {
+    "observed_cells": 30,
+    "possible_cells": 32,
+    "original_columns": 32,
+    "original_rank": 30,
+    "additive_rank": 11,
+    "constraints": 19,
+    "smallest_observed_cell": 6,
+    "cells_below_10": 1,
+    "classical_F": 3.3389931521194933,
+    "classical_p": 1.1755825795695602e-06,
+    "hc3_F": 3.143980260135551,
+    "hc3_p": 4.537096148307351e-06,
+    "df_num": 19.0,
+    "df_denom": 7339.0,
+    "max_leverage": 0.1666666666666667
+  },
+  "models": [
+    {
+      "model": "A_all_genre",
+      "n": 7369,
+      "rank": 11,
+      "BP_LM_p": 1.5800123459864946e-08,
+      "JB_p": 0.0,
+      "max_leverage": 0.007247828407976771,
+      "max_Cooks_D": 0.006135748767062494
+    },
+    {
+      "model": "B_same_genre",
+      "n": 5352,
+      "rank": 11,
+      "BP_LM_p": 1.0597783984472437e-07,
+      "JB_p": 0.0,
+      "max_leverage": 0.010133614361943082,
+      "max_Cooks_D": 0.010894915514550943
+    },
+    {
+      "model": "C_same_budget",
+      "n": 5352,
+      "rank": 12,
+      "BP_LM_p": 1.0809047681262398e-60,
+      "JB_p": 0.0,
+      "max_leverage": 0.011484798816647159,
+      "max_Cooks_D": 0.02601964216743911
+    },
+    {
+      "model": "D_same_budget_year",
+      "n": 5352,
+      "rank": 52,
+      "BP_LM_p": 3.1160409235599944e-49,
+      "JB_p": 0.0,
+      "max_leverage": 0.12753430017442313,
+      "max_Cooks_D": 0.010250236942082653
+    }
+  ],
+  "validation": "Welch cross-checked with statsmodels; full-rank cell Wald matches nested classical F; B/C/D row identities verified."
+}

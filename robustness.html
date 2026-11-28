@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Statistical reliability audit | LIU ZHIYI</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#172b36;font:17px/1.7 system-ui,sans-serif}main{max-width:1050px;margin:auto;padding:28px 20px}a{color:#075f58}p{overflow-wrap:anywhere}h1{font-size:clamp(28px,6vw,44px);line-height:1.2}h2{margin-top:36px}.scroll{max-width:100%;overflow-x:auto;border:1px solid #bbc9c0;padding:12px}table{border-collapse:collapse;min-width:690px;width:100%;font-size:14px}td,th{padding:9px;text-align:left;border-bottom:1px solid #ccd3cc}figure{margin:28px 0}img{width:100%;height:auto}figcaption{font-size:14px}</style><main><nav><a href="index.html">Portfolio home</a> · <a href="analysis.html">Original analysis reader</a> · <a href="https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/blob/main/ROBUSTNESS.md">Report on GitHub</a></nav><h1>Statistical reliability and same-sample sensitivity audit</h1><p>28 November 2026. New, AI-assisted portfolio extension of the Team 02 analysis; not a claim that these checks were part of the original team report or oral presentation. It supplements the original notebook rather than replacing its historical outputs.</p><h2>What changed</h2><p>The broad observational findings survive these checks, but the old equal-variance tests are no longer the only evidence. Runtime comparisons change substantially after budget adjustment on identical rows. Adding year categories leaves the 120–150-minute comparison close to the original adjusted estimate. These checks do not validate causality or guarantee a grade.</p><h2>1. Assumptions and one-way comparisons</h2><p>Median-centred Levene tests detect unequal spread: runtime p=4.37e-06; genre p=9.28e-07. Consequently, report Welch&#x27;s unequal-variance ANOVA alongside the original classical ANOVA:</p><p>- Runtime: Welch F(3, 810.06)=130.179, p=7.98e-69.<br>- Genre: Welch F(7, 1675.13)=122.122, p=4.27e-145.</p><p>Both support an omnibus difference in mean log10 revenue. Neither identifies which pairs differ or establishes practical importance. The old Tukey HSD table in the notebook assumes equal variance and should not be treated as robust pairwise confirmation. No new claim relies on that table. Classical eta-squared values remain descriptive variance shares, not causal effects.</p><h2>2. Interaction without inventing empty cells</h2><p>There are 30 observed combinations out of 32: no &gt;150-minute Animation or Horror films. The original 32-column interaction design has rank 30; individual coefficients for missing combinations cannot all be uniquely interpreted.</p><p>The extension fits a full-rank model with one mean per observed cell. For the 30 cell means, the additive runtime-plus-genre space has rank 11. A null-space basis supplies 19 independent, estimable restrictions testing departures from that additive space. The classical Wald version reproduces the old nested F=3.339, validating that it tests the same observed-cell hypothesis. The HC3 robust Wald F(19, 7339)=3.144, p=4.54e-06.</p><p>This supports some non-additivity among observed combinations. It does not establish every genre-specific pattern or predict empty cells. The smallest observed cell has only 6 films; maximum cell-model leverage is 0.167. HC3 helps with unequal variance but does not eliminate sparse-cell uncertainty. This interaction check has no budget adjustment and remains exploratory.</p><h2>3. Separate sample restriction from budget adjustment</h2><p>Every model controls for genre. A uses all 7,369 analysis films. B uses only the 5,352 films with positive budgets, without adding budget to the formula. C adds log10(budget) to B. D adds categorical release year to C. B/C/D use exactly the same film rows; this was checked by row identity, not just counts.</p><div class="scroll" tabindex="0" role="region" aria-label="Sensitivity table; swipe horizontally"><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model</th>
+      <th>n</th>
+      <th>ratio</th>
+      <th>CI_low</th>
+      <th>CI_high</th>
+      <th>R2</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>A_all_genre</td>
+      <td>7369</td>
+      <td>8.0007</td>
+      <td>6.6527</td>
+      <td>9.6219</td>
+      <td>0.1738</td>
+    </tr>
+    <tr>
+      <td>B_same_genre</td>
+      <td>5352</td>
+      <td>6.2755</td>
+      <td>5.1975</td>
+      <td>7.5771</td>
+      <td>0.1791</td>
+    </tr>
+    <tr>
+      <td>C_same_budget</td>
+      <td>5352</td>
+      <td>1.6642</td>
+      <td>1.4166</td>
+      <td>1.9551</td>
+      <td>0.4519</td>
+    </tr>
+    <tr>
+      <td>D_same_budget_year</td>
+      <td>5352</td>
+      <td>1.6378</td>
+      <td>1.3944</td>
+      <td>1.9236</td>
+      <td>0.4810</td>
+    </tr>
+  </tbody>
+</table></div><p><br>!<a href="sensitivity_comparison.png">Same-sample sensitivity comparisons</a></p><p>For 120–150 vs ≤90 minutes, A→B changes the estimate from 8.001 to 6.275 because the analysed sample changes. B→C changes it from 6.275 to 1.664 when budget is added on the same sample. C→D gives 1.638 after year categories are added. This pattern is consistent with budget accounting for much of the modelled association; it is not proof of mediation or a causal decomposition. Budget itself may be jointly determined with other film characteristics.</p><p>These ratios are 10 raised to log10 model coefficients, with transformed pointwise 95% HC3 t intervals. They compare fitted log-revenue levels; they are not arithmetic-mean dollar ratios. The full CSV and figure include all three runtime contrasts. Intervals are not adjusted for multiple comparisons. This is a post-hoc sensitivity exercise, not a pre-registered confirmatory test. Year categories absorb common release-year differences; they do not convert nominal revenues to inflation-adjusted dollars. R² changes between B/C/D are within-sample fit comparisons, not out-of-sample predictive performance.</p><h2>4. Residual checks and remaining uncertainty</h2><p>All four models show small Breusch–Pagan p-values; the budget model p=1.08e-60. Jarque–Bera p-values numerically underflow to zero in all models; this means extremely small computed probabilities, not literal zero probability. Residual normality is not supported. HC3 inference is an asymptotic approximation, not a repair of the outcome distribution or functional form. Diagnostic tables report leverage and Cook&#x27;s distance; no films are deleted to obtain a desired result. The year-category model has maximum leverage 0.128, so temporal adjustment is a sensitivity check rather than a new definitive model.</p><p>Independent film observations, no material unmeasured confounding, and adequate specification remain assumptions that these tests cannot establish. Film series, common studios or years could induce dependence; no cluster-robust analysis is claimed. Missing-budget films are not recovered by fitting complete cases. Inflation adjustment, alternative forms and dependence-aware inference remain future work.</p><h2>Reproduce and inspect</h2><p>After installing the existing pinned requirements, run `python robustness.py` in the repository. No additional package is required. The script uses only the included checksum-verified movies.csv and writes the files below. Run `analysis.py` and `verify_results.py` for the original results separately.</p><p>- <a href="robustness.py">Source code</a><br>- <a href="assumption_tests.csv">One-way assumption and Welch tests</a><br>- <a href="observed_cells.csv">Observed cell counts</a><br>- <a href="sensitivity_comparison.csv">All runtime contrasts and intervals</a><br>- <a href="model_diagnostics.csv">Model diagnostics</a><br>- <a href="robustness_summary.json">Machine-readable summary</a><br>- <a href="sensitivity_comparison.png">Full-size comparison figure</a></p><p>Executed with Python 3.12.14 and the existing pinned environment on Windows. AI-agent execution is not represented as human independent reproduction. Validation: Welch results agree with a separate statsmodels implementation; the full-rank cell test reproduces the original classical nested F; robust restrictions have covariance rank 19; B/C/D row identities and full-rank designs are verified. The original budget estimate remains 0.221210 log10 units (ratio 1.664218).</p><p>Method references: <a href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.f_oneway.html">SciPy Welch ANOVA</a>, <a href="https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.RegressionResults.get_robustcov_results.html">statsmodels robust covariance</a>, <a href="https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.RegressionResults.wald_test.html">statsmodels Wald tests</a>.<br></p></main></html>
