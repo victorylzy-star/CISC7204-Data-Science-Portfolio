@@ -4,7 +4,7 @@ Portfolio for CISC7204. [Visit the website](https://victorylzy-star.github.io/CI
 
 ## Featured project: Movie runtime, genre and box office (1980–2020)
 
-Research question: How do movie runtime and primary genre relate to worldwide gross revenue, and do these associations persist after adjusting for production budget?
+Research question: How do movie runtime and primary genre relate to the dataset’s reported gross revenue, and do these associations persist after adjusting for production budget?
 
 This is a Team 02 project. My individual contribution was ANOVA, interaction analysis, budget-adjusted regression, and the final oral presentation. The dataset, charts and project materials are collaborative outputs; I do not claim sole authorship. My contribution is confirmed by me and described in the team report. AI assistance supported portfolio preparation and code verification; I remain responsible for reviewing the work.
 
@@ -91,3 +91,24 @@ Feedback received on 28 November 2026 identified the 1.66 ratio sentence as the 
 The supplied feedback explicitly used text/structure extraction. It does not establish a mobile visual test, successful link navigation or independent code reproduction.
 
 Source metadata note: the provider page retains an older 6,820-row / 1986–2016 description, whereas the supplied CSV and source explorer cover 1980–2020. The verified snapshot has 7,668 rows; use its checksum, not the older prose, to identify the analysed data. The provider describes gross as movie revenue without independently establishing worldwide coverage in the visible field description; worldwide gross is the team’s project framing and should be interpreted with this provenance limitation.
+
+## Added analysis evidence
+
+![Adjusted runtime ratios](runtime_ratios.png)
+
+The three runtime comparisons transform coefficients and HC3 confidence limits with `10**value`. They compare each group with ≤90 minutes at the same genre and budget. They are not arithmetic-mean dollar ratios, predictions for individual films, or causal effects. [Values](runtime_ratios.csv).
+
+To validate fresh outputs and recreate this additional figure after running `analysis.py`:
+
+```sh
+python verify_results.py
+python plot_runtime_ratios.py
+```
+
+`verify_results.py` checks generated results in `analysis_outputs/`, rather than silently accepting the saved root-level snapshot. Expected terminal result: `PASS`. `plot_runtime_ratios.py` uses fresh regression output if present and otherwise the included snapshot; it writes `runtime_ratios.png` and `runtime_ratios.csv` to the project root.
+
+The budget model excludes 2,017 of the 7,369 main-analysis films because a positive recorded budget is absent. Its 5,352 films represent 72.6% of that sample and 69.8% of the raw records. This selection limits generalization; the two percentages use different denominators.
+
+## Independent reproduction and follow-up review
+
+Use [REVIEW_TASKS.md](REVIEW_TASKS.md) for a practical walkthrough and feedback template. These are pending human checks, not completed tests. A nontechnical reviewer can test readability and navigation; a reviewer with Python can attempt the reproduction task. Record what was actually done, including failures.

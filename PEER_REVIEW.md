@@ -23,3 +23,7 @@ Documentation and notebook links now lead to GitHub's readable previews. Figures
 ## Verification
 
 The response preserves the model estimate, sample counts and association/causation distinction. Notebook and website checks are documented in VERIFICATION.md. A further human visual review on a phone and an independent reproduction would strengthen the evidence.
+
+## Follow-up invitation prepared
+
+REVIEW_TASKS.md provides actual phone/links checks, a comprehension question and an independent reproduction task. No second review or successful classmate execution has been reported. The new ratio chart, provenance wording and sample-selection explanation are author/assistant improvements; they are not attributed to additional reviewer observations.
