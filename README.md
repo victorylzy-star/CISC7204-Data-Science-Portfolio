@@ -84,7 +84,7 @@ Observational associations cannot establish causation. Revenue coverage depends 
 
 The first textual review prompted plain-language explanations. Actual phone review then identified clipped GitHub notebook tables; analysis.html added horizontal scrolling and collapsible code. The author subsequently reported the classmate's no-problem confirmation. [Feedback evidence and exact commits](PEER_REVIEW.md).
 
-Script/notebook execution and numerical comparisons passed. [Scope and limitations](VERIFICATION.md) · [Independent AI sub-agent report](AGENT_REPRODUCTION.md). Human Python execution is not claimed or required by this evidence record.
+Script/notebook execution and numerical comparisons passed. [Scope and limitations](VERIFICATION.md) · [Independent AI sub-agent report](AGENT_REPRODUCTION.md) · [Published ZIP verification](FINAL_BUNDLE_VERIFICATION.md). Human Python execution is not claimed or required by this evidence record.
 
 ## Other coursework
 
