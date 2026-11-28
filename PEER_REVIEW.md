@@ -51,3 +51,7 @@ Response: added analysis.html, a separate reader generated from the executed not
 ## Separate AI agent checks
 
 An independent agent's cookie-free HTTP checks returned 200 with no login redirect for the README, original notebook, verification page, both assignment repositories and initial feedback commit. This establishes anonymous retrieval, not complete notebook rendering. Another independent AI sub-agent reproduced the pinned installation, three scripts, numerical results, five PNGs and eight notebook code cells; see AGENT_REPRODUCTION.md. It used the provided local CSV, not a fresh Kaggle download. Neither agent check is labelled as a human classmate reproduction.
+
+Phone-fix commit: https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/commit/7312ad6340c66cba48544637fcb76d337bccb9c8
+
+The updated reader was checked at a simulated 390-pixel viewport: all nine tables are horizontally scrollable regions; no full-page horizontal overflow was observed; keyboard interaction moved the first table. Actual iPhone touch rechecking remains pending.
