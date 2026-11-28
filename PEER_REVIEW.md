@@ -14,7 +14,7 @@ The reviewer understood the research question and could distinguish individual c
 - Clarified that the ratio comes from log-transformed revenue, is not a ratio of arithmetic mean dollar revenues, and does not establish causation.
 - Added a glossary explaining log10, ANOVA and HC3.
 
-The commit entitled **Address portfolio feedback with plain-language results and glossary** contains this response. [Find the dated commit in history](https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/commits/main/).
+The commit entitled **Address portfolio feedback with plain-language results and glossary** contains this response. [View the exact improvement commit](https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/commit/c3a0ad2fd3198e8b5118a80f88d708f3535d5d31).
 
 ## Separate author/assistant self-check improvements
 

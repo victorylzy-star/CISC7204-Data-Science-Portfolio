@@ -16,7 +16,7 @@ The source snapshot contains 7,668 records and 15 fields (1980–2020), download
 
 Only this dataset is analysed. The Movies Dataset was a background reference, not a merged analytical source. Early planning referred to 2018–2025; the final scope follows the actual 1980–2020 data.
 
-Raw CSV is not redistributed here because its redistribution licence has not yet been independently verified. Review the provider's current terms before downloading and using it. No team photographs, student IDs, meeting records, private contact details, or full team documents are published in this repository. The site uses team-derived aggregate results with attribution. No blanket licence is asserted over teammates' work or third-party data.
+The provider's Data Card labels this dataset **CC0: Public Domain** (checked 28 November 2026): https://www.kaggle.com/datasets/danielgrijalvas/movies · https://creativecommons.org/publicdomain/zero/1.0/. This records the provider's licence declaration; no ownership is asserted over third-party data. Raw CSV is obtained from the provider using the instructions below. No team photographs, student IDs, meeting records, private contact details, or full team documents are published in this repository. The site uses team-derived aggregate results with attribution. No blanket licence is asserted over teammates' work or third-party data.
 
 ## Start here
 
@@ -86,6 +86,8 @@ The full script was executed with local CSV in a newly created environment on 28
 
 ## Peer review
 
-Feedback received on 28 November 2026 identified the 1.66 ratio sentence as the main readability problem and suggested explaining log10, ANOVA and HC3. The website now splits the statistical statement into plain language, states the comparison groups and controls, and adds a glossary. [Review record](PEER_REVIEW.md) · [Improvement history](https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/commits/main/).
+Feedback received on 28 November 2026 identified the 1.66 ratio sentence as the main readability problem and suggested explaining log10, ANOVA and HC3. The website now splits the statistical statement into plain language, states the comparison groups and controls, and adds a glossary. [Review record](PEER_REVIEW.md) · [Feedback improvement commit](https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/commit/c3a0ad2fd3198e8b5118a80f88d708f3535d5d31).
 
 The supplied feedback explicitly used text/structure extraction. It does not establish a mobile visual test, successful link navigation or independent code reproduction.
+
+Source metadata note: the provider page retains an older 6,820-row / 1986–2016 description, whereas the supplied CSV and source explorer cover 1980–2020. The verified snapshot has 7,668 rows; use its checksum, not the older prose, to identify the analysed data. The provider describes gross as movie revenue without independently establishing worldwide coverage in the visible field description; worldwide gross is the team’s project framing and should be interpreted with this provenance limitation.
