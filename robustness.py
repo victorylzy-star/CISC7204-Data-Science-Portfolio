@@ -206,6 +206,7 @@ Method references: [SciPy Welch ANOVA](https://docs.scipy.org/doc/scipy/referenc
 # Simple accessible HTML reader; Markdown stays available for GitHub readers.
 blocks = []
 for paragraph in report.split('\n\n'):
+    paragraph = paragraph.strip()
     if paragraph.startswith('# '): blocks.append('<h1>'+escape(paragraph[2:])+'</h1>')
     elif paragraph.startswith('## '): blocks.append('<h2>'+escape(paragraph[3:])+'</h2>')
     elif paragraph.startswith('| Model'):
