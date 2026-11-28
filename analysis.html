@@ -1,0 +1,701 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Analysis reader | LIU ZHIYI</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f5ee;color:#172b36;font:17px/1.65 system-ui,sans-serif}main{width:100%;max-width:1100px;margin:auto;padding:24px}h1{font-size:clamp(28px,6vw,46px);line-height:1.2}h2{font-size:22px}section{background:white;border:1px solid #d8dfd6;border-radius:12px;padding:22px;margin:24px 0;min-width:0}a{color:#075f58;text-underline-offset:3px}nav{display:flex;flex-wrap:wrap;gap:18px}details{margin:15px 0}summary{cursor:pointer;font-weight:650}.scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;border:1px solid #b8c9bf;border-radius:6px;margin:12px 0;padding:12px}.scroll:focus-visible{outline:3px solid #12675d;outline-offset:2px}table{border-collapse:collapse;min-width:max-content;width:100%;font-size:15px}th,td{text-align:left;padding:9px 12px;white-space:nowrap;border-bottom:1px solid #d8dfd6}tbody tr:nth-child(even){background:#f3f6f3}pre{white-space:pre;min-width:max-content;margin:0;font:14px/1.55 ui-monospace,Consolas,monospace}figure{margin:22px 0}img{display:block;width:100%;height:auto}figcaption,.hint{font-size:14px}.hint{color:#42545a}p{overflow-wrap:anywhere}@media(max-width:600px){main{padding:14px}section{padding:14px}.scroll{padding:8px}}</style><main><nav><a href="index.html">Portfolio home</a><a href="https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/blob/main/analysis.ipynb">Original Jupyter notebook</a><a href="https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/blob/main/README.md">Run instructions</a></nav><h1>Movie analysis: readable results and code</h1><p>This reading view contains the executed notebook outputs. On a phone, swipe inside a bordered result or code box to see every column. Python code is collapsed until opened. The original executable notebook remains available above.</p><p>Team 02 collaborative work. LIU ZHIYI: statistical analysis and final oral presentation. Figures and results are saved from the verified analysis; this page does not execute Python in your browser.</p><section><p># Movie runtime, genre and box office<br>Team 02 collaborative analysis. LIU ZHIYI: statistical analysis and final oral presentation. See README for scope, data rights, methods and limitations.</p></section><section><h2>Analysis cell 1</h2><details><summary>Show Python code</summary><div class="scroll" tabindex="0" role="region" aria-label="Python code; swipe horizontally"><pre><code>%matplotlib inline</code></pre></div></details></section><section><h2>Analysis cell 2</h2><details><summary>Show Python code</summary><div class="scroll" tabindex="0" role="region" aria-label="Python code; swipe horizontally"><pre><code>from pathlib import Path
+import json, hashlib, urllib.request, zipfile, io, platform
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import scipy
+import statsmodels
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from scipy import stats
+from statsmodels.stats.anova import anova_lm
+from statsmodels.stats.diagnostic import het_breuschpagan
+from statsmodels.stats.multicomp import pairwise_tukeyhsd
+from IPython.display import display
+np.random.seed(42)
+sns.set_theme(style=&quot;whitegrid&quot;, palette=&quot;colorblind&quot;, font_scale=1.05)
+OUT = Path(&quot;analysis_outputs&quot;); OUT.mkdir(exist_ok=True)
+source = Path(&quot;movies.csv&quot;)
+if not source.exists():
+    url = &quot;https://www.kaggle.com/api/v1/datasets/download/danielgrijalvas/movies&quot;
+    with urllib.request.urlopen(url, timeout=60) as response:
+        archive = zipfile.ZipFile(io.BytesIO(response.read()))
+    source.write_bytes(archive.read(&quot;movies.csv&quot;))
+raw = pd.read_csv(source)
+print(&quot;Source rows:&quot;, len(raw), &quot;Columns:&quot;, raw.shape[1])
+print(&quot;Years:&quot;, raw[&quot;year&quot;].min(), &quot;to&quot;, raw[&quot;year&quot;].max())
+print(&quot;SHA256:&quot;, hashlib.sha256(source.read_bytes()).hexdigest())
+print(&quot;Python&quot;, platform.python_version(), &quot;pandas&quot;, pd.__version__, &quot;statsmodels&quot;, statsmodels.__version__)
+display(raw.head())</code></pre></div></details><div class="scroll" tabindex="0" role="region" aria-label="Text output; swipe horizontally"><pre>Source rows: 7668 Columns: 15
+Years: 1980 to 2020
+SHA256: addcc5390a8ebca83ff24f8b8de9341ca21ed8572931fd0a055b7c212d21e142
+Python 3.12.14 pandas 3.1.1 statsmodels 0.15.0
+</pre></div><p class="hint">Wide table: swipe left or right inside the box to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Result table 1; swipe horizontally">
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>name</th>
+      <th>rating</th>
+      <th>genre</th>
+      <th>year</th>
+      <th>released</th>
+      <th>score</th>
+      <th>votes</th>
+      <th>director</th>
+      <th>writer</th>
+      <th>star</th>
+      <th>country</th>
+      <th>budget</th>
+      <th>gross</th>
+      <th>company</th>
+      <th>runtime</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>The Shining</td>
+      <td>R</td>
+      <td>Drama</td>
+      <td>1980</td>
+      <td>June 13, 1980 (United States)</td>
+      <td>8.4</td>
+      <td>927000.0</td>
+      <td>Stanley Kubrick</td>
+      <td>Stephen King</td>
+      <td>Jack Nicholson</td>
+      <td>United Kingdom</td>
+      <td>19000000.0</td>
+      <td>46998772.0</td>
+      <td>Warner Bros.</td>
+      <td>146.0</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>The Blue Lagoon</td>
+      <td>R</td>
+      <td>Adventure</td>
+      <td>1980</td>
+      <td>July 2, 1980 (United States)</td>
+      <td>5.8</td>
+      <td>65000.0</td>
+      <td>Randal Kleiser</td>
+      <td>Henry De Vere Stacpoole</td>
+      <td>Brooke Shields</td>
+      <td>United States</td>
+      <td>4500000.0</td>
+      <td>58853106.0</td>
+      <td>Columbia Pictures</td>
+      <td>104.0</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Star Wars: Episode V - The Empire Strikes Back</td>
+      <td>PG</td>
+      <td>Action</td>
+      <td>1980</td>
+      <td>June 20, 1980 (United States)</td>
+      <td>8.7</td>
+      <td>1200000.0</td>
+      <td>Irvin Kershner</td>
+      <td>Leigh Brackett</td>
+      <td>Mark Hamill</td>
+      <td>United States</td>
+      <td>18000000.0</td>
+      <td>538375067.0</td>
+      <td>Lucasfilm</td>
+      <td>124.0</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Airplane!</td>
+      <td>PG</td>
+      <td>Comedy</td>
+      <td>1980</td>
+      <td>July 2, 1980 (United States)</td>
+      <td>7.7</td>
+      <td>221000.0</td>
+      <td>Jim Abrahams</td>
+      <td>Jim Abrahams</td>
+      <td>Robert Hays</td>
+      <td>United States</td>
+      <td>3500000.0</td>
+      <td>83453539.0</td>
+      <td>Paramount Pictures</td>
+      <td>88.0</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>Caddyshack</td>
+      <td>R</td>
+      <td>Comedy</td>
+      <td>1980</td>
+      <td>July 25, 1980 (United States)</td>
+      <td>7.3</td>
+      <td>108000.0</td>
+      <td>Harold Ramis</td>
+      <td>Brian Doyle-Murray</td>
+      <td>Chevy Chase</td>
+      <td>United States</td>
+      <td>6000000.0</td>
+      <td>39846344.0</td>
+      <td>Orion Pictures</td>
+      <td>98.0</td>
+    </tr>
+  </tbody>
+</table>
+</div></section><section><h2>Analysis cell 3</h2><details><summary>Show Python code</summary><div class="scroll" tabindex="0" role="region" aria-label="Python code; swipe horizontally"><pre><code>data = raw.copy()
+for col in [&quot;runtime&quot;, &quot;gross&quot;, &quot;budget&quot;]:
+    data[col] = pd.to_numeric(data[col], errors=&quot;coerce&quot;)
+clean = data.dropna(subset=[&quot;runtime&quot;, &quot;genre&quot;, &quot;gross&quot;]).copy()
+clean = clean.loc[(clean.runtime &gt; 0) &amp; (clean.gross &gt; 0)].copy()
+labels = [&quot;&lt;=90&quot;, &quot;90-120&quot;, &quot;120-150&quot;, &quot;&gt;150&quot;]
+clean[&quot;runtime_bin&quot;] = pd.cut(clean.runtime, [0,90,120,150,np.inf], labels=labels, right=True)
+clean[&quot;primary_genre&quot;] = clean[&quot;genre&quot;].astype(str)
+valid = clean.primary_genre.value_counts().loc[lambda s:s&gt;=50].index
+analysis = clean.loc[clean.primary_genre.isin(valid)].copy()
+analysis[&quot;log_gross&quot;] = np.log10(analysis.gross)
+reg_data = analysis.loc[analysis.budget.notna() &amp; (analysis.budget&gt;0)].copy()
+reg_data[&quot;log_budget&quot;] = np.log10(reg_data.budget)
+populations = pd.DataFrame({&quot;Stage&quot;:[&quot;Raw&quot;, &quot;Basic cleaning&quot;, &quot;Genre-qualified analysis&quot;, &quot;Positive-budget regression&quot;], &quot;n&quot;:[len(raw),len(clean),len(analysis),len(reg_data)]})
+populations[&quot;Percent of raw&quot;] = 100*populations.n/len(raw)
+display(populations.round(2))
+print(&quot;Genres:&quot;, sorted(analysis.primary_genre.unique()))
+print(&quot;Films &gt;300 minutes retained:&quot;, int((analysis.runtime&gt;300).sum()))
+assert analysis[[&quot;runtime_bin&quot;,&quot;primary_genre&quot;,&quot;log_gross&quot;]].notna().all().all()
+assert len(analysis)/len(raw)&gt;0.8
+populations.to_csv(OUT/&quot;sample_flow.csv&quot;,index=False)</code></pre></div></details><p class="hint">Wide table: swipe left or right inside the box to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Result table 2; swipe horizontally">
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>Stage</th>
+      <th>n</th>
+      <th>Percent of raw</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Raw</td>
+      <td>7668</td>
+      <td>100.00</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>Basic cleaning</td>
+      <td>7478</td>
+      <td>97.52</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>Genre-qualified analysis</td>
+      <td>7369</td>
+      <td>96.10</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>Positive-budget regression</td>
+      <td>5352</td>
+      <td>69.80</td>
+    </tr>
+  </tbody>
+</table>
+</div><div class="scroll" tabindex="0" role="region" aria-label="Text output; swipe horizontally"><pre>Genres: [&#x27;Action&#x27;, &#x27;Adventure&#x27;, &#x27;Animation&#x27;, &#x27;Biography&#x27;, &#x27;Comedy&#x27;, &#x27;Crime&#x27;, &#x27;Drama&#x27;, &#x27;Horror&#x27;]
+Films &gt;300 minutes retained: 2
+</pre></div></section><section><h2>Analysis cell 4</h2><details><summary>Show Python code</summary><div class="scroll" tabindex="0" role="region" aria-label="Python code; swipe horizontally"><pre><code>runtime_desc=analysis.groupby(&quot;runtime_bin&quot;, observed=False).log_gross.agg([&quot;count&quot;,&quot;mean&quot;,&quot;std&quot;])
+genre_desc=analysis.groupby(&quot;primary_genre&quot;).log_gross.agg([&quot;count&quot;,&quot;mean&quot;,&quot;std&quot;])
+cross=pd.crosstab(analysis.runtime_bin,analysis.primary_genre,dropna=False).reindex(labels)
+display(runtime_desc.round(4)); display(genre_desc.round(4)); display(cross)
+runtime_desc.to_csv(OUT/&quot;runtime_description.csv&quot;)
+genre_desc.to_csv(OUT/&quot;genre_description.csv&quot;)
+cross.to_csv(OUT/&quot;runtime_genre_counts.csv&quot;)
+fig,ax=plt.subplots(figsize=(9,4.8))
+ax.bar(labels,runtime_desc[&quot;mean&quot;], color=&quot;#226B92&quot;)
+ax.set(ylim=(0,9),xlabel=&quot;Runtime in minutes (upper boundary included)&quot;,ylabel=&quot;Mean log10(gross)&quot;,title=&quot;Box office by runtime group&quot;)
+for i,(n,v) in enumerate(zip(runtime_desc[&quot;count&quot;],runtime_desc[&quot;mean&quot;])):
+    ax.text(i,v+0.08,f&quot;{v:.2f}\nn={n:,}&quot;,ha=&quot;center&quot;,fontsize=10)
+fig.tight_layout(); fig.savefig(OUT/&quot;runtime_means.png&quot;,dpi=180); plt.show()
+fig,ax=plt.subplots(figsize=(11,5))
+sns.heatmap(cross, annot=True,fmt=&quot;d&quot;,cmap=&quot;Blues&quot;,ax=ax,cbar=False)
+ax.set(xlabel=&quot;Primary genre&quot;,ylabel=&quot;Runtime group&quot;,title=&quot;Sample counts by runtime and genre (zero = no observations)&quot;)
+fig.tight_layout();fig.savefig(OUT/&quot;cell_counts.png&quot;,dpi=180);plt.show()</code></pre></div></details><p class="hint">Wide table: swipe left or right inside the box to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Result table 3; swipe horizontally">
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>count</th>
+      <th>mean</th>
+      <th>std</th>
+    </tr>
+    <tr>
+      <th>runtime_bin</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>&lt;=90</th>
+      <td>1028</td>
+      <td>6.9100</td>
+      <td>1.0317</td>
+    </tr>
+    <tr>
+      <th>90-120</th>
+      <td>4956</td>
+      <td>7.1413</td>
+      <td>0.9259</td>
+    </tr>
+    <tr>
+      <th>120-150</th>
+      <td>1187</td>
+      <td>7.6100</td>
+      <td>0.8937</td>
+    </tr>
+    <tr>
+      <th>&gt;150</th>
+      <td>198</td>
+      <td>7.6319</td>
+      <td>0.9491</td>
+    </tr>
+  </tbody>
+</table>
+</div><p class="hint">Wide table: swipe left or right inside the box to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Result table 4; swipe horizontally">
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>count</th>
+      <th>mean</th>
+      <th>std</th>
+    </tr>
+    <tr>
+      <th>primary_genre</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Action</th>
+      <td>1672</td>
+      <td>7.6065</td>
+      <td>0.8521</td>
+    </tr>
+    <tr>
+      <th>Adventure</th>
+      <td>420</td>
+      <td>7.4240</td>
+      <td>0.8320</td>
+    </tr>
+    <tr>
+      <th>Animation</th>
+      <td>335</td>
+      <td>7.8576</td>
+      <td>0.9635</td>
+    </tr>
+    <tr>
+      <th>Biography</th>
+      <td>433</td>
+      <td>7.1285</td>
+      <td>0.8583</td>
+    </tr>
+    <tr>
+      <th>Comedy</th>
+      <td>2192</td>
+      <td>7.0792</td>
+      <td>0.8953</td>
+    </tr>
+    <tr>
+      <th>Crime</th>
+      <td>542</td>
+      <td>6.9202</td>
+      <td>0.9867</td>
+    </tr>
+    <tr>
+      <th>Drama</th>
+      <td>1468</td>
+      <td>6.8357</td>
+      <td>0.9764</td>
+    </tr>
+    <tr>
+      <th>Horror</th>
+      <td>307</td>
+      <td>7.1063</td>
+      <td>0.9504</td>
+    </tr>
+  </tbody>
+</table>
+</div><p class="hint">Wide table: swipe left or right inside the box to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Result table 5; swipe horizontally">
+
+<table>
+  <thead>
+    <tr>
+      <th>primary_genre</th>
+      <th>Action</th>
+      <th>Adventure</th>
+      <th>Animation</th>
+      <th>Biography</th>
+      <th>Comedy</th>
+      <th>Crime</th>
+      <th>Drama</th>
+      <th>Horror</th>
+    </tr>
+    <tr>
+      <th>runtime_bin</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>&lt;=90</th>
+      <td>174</td>
+      <td>68</td>
+      <td>158</td>
+      <td>10</td>
+      <td>388</td>
+      <td>31</td>
+      <td>105</td>
+      <td>94</td>
+    </tr>
+    <tr>
+      <th>90-120</th>
+      <td>1082</td>
+      <td>271</td>
+      <td>171</td>
+      <td>242</td>
+      <td>1651</td>
+      <td>379</td>
+      <td>958</td>
+      <td>202</td>
+    </tr>
+    <tr>
+      <th>120-150</th>
+      <td>370</td>
+      <td>64</td>
+      <td>6</td>
+      <td>150</td>
+      <td>140</td>
+      <td>109</td>
+      <td>337</td>
+      <td>11</td>
+    </tr>
+    <tr>
+      <th>&gt;150</th>
+      <td>46</td>
+      <td>17</td>
+      <td>0</td>
+      <td>31</td>
+      <td>13</td>
+      <td>23</td>
+      <td>68</td>
+      <td>0</td>
+    </tr>
+  </tbody>
+</table>
+</div><figure><img src="runtime_means.png" alt="Analysis figure 1; see the associated cell output and project explanation"><figcaption><a href="runtime_means.png">Open full-size figure 1</a></figcaption></figure><figure><img src="cell_counts.png" alt="Analysis figure 2; see the associated cell output and project explanation"><figcaption><a href="cell_counts.png">Open full-size figure 2</a></figcaption></figure></section><section><h2>Analysis cell 5</h2><details><summary>Show Python code</summary><div class="scroll" tabindex="0" role="region" aria-label="Python code; swipe horizontally"><pre><code>one_rt=smf.ols(&quot;log_gross ~ C(runtime_bin)&quot;,analysis).fit()
+one_genre=smf.ols(&quot;log_gross ~ C(primary_genre)&quot;,analysis).fit()
+a_rt=anova_lm(one_rt,typ=2);a_genre=anova_lm(one_genre,typ=2)
+display(a_rt);display(a_genre)
+print(pairwise_tukeyhsd(analysis.log_gross,analysis.runtime_bin.astype(str)).summary())
+additive=smf.ols(&quot;log_gross ~ C(runtime_bin) + C(primary_genre)&quot;,analysis).fit()
+interaction=smf.ols(&quot;log_gross ~ C(runtime_bin) * C(primary_genre)&quot;,analysis).fit()
+f_inter,p_inter,df_inter=interaction.compare_f_test(additive)
+print(&quot;Interaction design columns:&quot;,interaction.model.exog.shape[1], &quot;rank:&quot;,np.linalg.matrix_rank(interaction.model.exog))
+print(&quot;Exploratory nested interaction F-test:&quot;,f_inter,&quot;p:&quot;,p_inter,&quot;df difference:&quot;,df_inter)
+display(anova_lm(additive,typ=2))
+means=analysis.groupby([&quot;runtime_bin&quot;,&quot;primary_genre&quot;],observed=False).log_gross.mean().unstack().reindex(labels)
+fig,ax=plt.subplots(figsize=(10.5,5.5))
+for genre in means.columns:
+    ax.plot(np.arange(4),means[genre],marker=&quot;o&quot;,label=genre)
+ax.set(xticks=np.arange(4),xticklabels=labels,xlabel=&quot;Runtime in minutes (upper boundary included)&quot;,ylabel=&quot;Mean log10(gross)&quot;,title=&quot;Runtime and genre: descriptive interaction pattern&quot;)
+ax.legend(title=&quot;Primary genre&quot;,bbox_to_anchor=(1.02,1),loc=&quot;upper left&quot;)
+fig.tight_layout();fig.savefig(OUT/&quot;interaction.png&quot;,dpi=180);plt.show()
+print(&quot;No values are imputed for empty cells; lines stop where observations are absent.&quot;)</code></pre></div></details><p class="hint">Wide table: swipe left or right inside the box to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Result table 6; swipe horizontally">
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>sum_sq</th>
+      <th>df</th>
+      <th>F</th>
+      <th>PR(&gt;F)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>C(runtime_bin)</th>
+      <td>340.021443</td>
+      <td>3.0</td>
+      <td>129.102227</td>
+      <td>1.660352e-81</td>
+    </tr>
+    <tr>
+      <th>Residual</th>
+      <td>6465.826814</td>
+      <td>7365.0</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div><p class="hint">Wide table: swipe left or right inside the box to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Result table 7; swipe horizontally">
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>sum_sq</th>
+      <th>df</th>
+      <th>F</th>
+      <th>PR(&gt;F)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>C(primary_genre)</th>
+      <td>716.317174</td>
+      <td>7.0</td>
+      <td>123.69732</td>
+      <td>1.546943e-172</td>
+    </tr>
+    <tr>
+      <th>Residual</th>
+      <td>6089.531083</td>
+      <td>7361.0</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div><div class="scroll" tabindex="0" role="region" aria-label="Text output; swipe horizontally"><pre> Multiple Comparison of Means - Tukey HSD, FWER=0.05 
+=====================================================
+ group1 group2 meandiff p-adj   lower   upper  reject
+-----------------------------------------------------
+120-150 90-120  -0.4688    0.0 -0.5466  -0.391   True
+120-150   &lt;=90     -0.7    0.0 -0.8026 -0.5975   True
+120-150   &gt;150   0.0219 0.9902 -0.1629  0.2067  False
+ 90-120   &lt;=90  -0.2313    0.0 -0.3138 -0.1487   True
+ 90-120   &gt;150   0.4907    0.0  0.3162  0.6651   True
+   &lt;=90   &gt;150   0.7219    0.0  0.5351  0.9088   True
+-----------------------------------------------------
+Interaction design columns: 32 rank: 30
+Exploratory nested interaction F-test: 3.3389931521193654 p: 1.1755825795706116e-06 df difference: 19.0
+</pre></div><div class="scroll" tabindex="0" role="region" aria-label="Text output; swipe horizontally"><pre>C:\Users\victo\AppData\Local\Temp\ipykernel_11936\3283855977.py:7: SingularMatrixWarning: The design matrix is rank-deficient. The model parameters are not uniquely determined.
+  interaction=smf.ols(&quot;log_gross ~ C(runtime_bin) * C(primary_genre)&quot;,analysis).fit()
+</pre></div><p class="hint">Wide table: swipe left or right inside the box to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Result table 8; swipe horizontally">
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>sum_sq</th>
+      <th>df</th>
+      <th>F</th>
+      <th>PR(&gt;F)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>C(runtime_bin)</th>
+      <td>466.209309</td>
+      <td>3.0</td>
+      <td>203.341740</td>
+      <td>1.042536e-126</td>
+    </tr>
+    <tr>
+      <th>C(primary_genre)</th>
+      <td>842.505040</td>
+      <td>7.0</td>
+      <td>157.485769</td>
+      <td>1.320287e-217</td>
+    </tr>
+    <tr>
+      <th>Residual</th>
+      <td>5623.321774</td>
+      <td>7358.0</td>
+      <td>NaN</td>
+      <td>NaN</td>
+    </tr>
+  </tbody>
+</table>
+</div><figure><img src="interaction.png" alt="Analysis figure 3; see the associated cell output and project explanation"><figcaption><a href="interaction.png">Open full-size figure 3</a></figcaption></figure><div class="scroll" tabindex="0" role="region" aria-label="Text output; swipe horizontally"><pre>No values are imputed for empty cells; lines stop where observations are absent.
+</pre></div></section><section><h2>Analysis cell 6</h2><details><summary>Show Python code</summary><div class="scroll" tabindex="0" role="region" aria-label="Python code; swipe horizontally"><pre><code>reg=smf.ols(&quot;log_gross ~ C(runtime_bin) + C(primary_genre) + log_budget&quot;,reg_data).fit()
+robust=reg.get_robustcov_results(cov_type=&quot;HC3&quot;)
+ci=robust.conf_int()
+coef=pd.DataFrame({&quot;term&quot;:reg.model.exog_names,&quot;coefficient&quot;:robust.params,&quot;HC3_SE&quot;:robust.bse,&quot;p_HC3&quot;:robust.pvalues,&quot;CI_low&quot;:ci[:,0],&quot;CI_high&quot;:ci[:,1]})
+display(coef.round(6));print(&quot;n =&quot;,int(reg.nobs),&quot;R-squared =&quot;,round(reg.rsquared,6))
+coef.to_csv(OUT/&quot;regression_HC3.csv&quot;,index=False)
+print(robust.wald_test_terms(skip_single=False, scalar=True))
+print(&quot;An increase of 0.1 in a log10 coefficient corresponds to a revenue ratio of 10**0.1, not a 10% increase.&quot;)</code></pre></div></details><p class="hint">Wide table: swipe left or right inside the box to see all columns.</p><div class="scroll" tabindex="0" role="region" aria-label="Result table 9; swipe horizontally">
+
+<table>
+  <thead>
+    <tr>
+      <th></th>
+      <th>term</th>
+      <th>coefficient</th>
+      <th>HC3_SE</th>
+      <th>p_HC3</th>
+      <th>CI_low</th>
+      <th>CI_high</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>Intercept</td>
+      <td>0.838963</td>
+      <td>0.176930</td>
+      <td>0.000002</td>
+      <td>0.492108</td>
+      <td>1.185818</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>C(runtime_bin)[T.90-120]</td>
+      <td>0.072167</td>
+      <td>0.029239</td>
+      <td>0.013613</td>
+      <td>0.014846</td>
+      <td>0.129488</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>C(runtime_bin)[T.120-150]</td>
+      <td>0.221210</td>
+      <td>0.035681</td>
+      <td>0.000000</td>
+      <td>0.151261</td>
+      <td>0.291160</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>C(runtime_bin)[T.&gt;150]</td>
+      <td>0.288904</td>
+      <td>0.063093</td>
+      <td>0.000005</td>
+      <td>0.165217</td>
+      <td>0.412592</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>C(primary_genre)[T.Adventure]</td>
+      <td>-0.052671</td>
+      <td>0.036368</td>
+      <td>0.147593</td>
+      <td>-0.123967</td>
+      <td>0.018624</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>C(primary_genre)[T.Animation]</td>
+      <td>0.273109</td>
+      <td>0.034120</td>
+      <td>0.000000</td>
+      <td>0.206221</td>
+      <td>0.339998</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>C(primary_genre)[T.Biography]</td>
+      <td>-0.152272</td>
+      <td>0.037198</td>
+      <td>0.000043</td>
+      <td>-0.225196</td>
+      <td>-0.079348</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>C(primary_genre)[T.Comedy]</td>
+      <td>-0.033761</td>
+      <td>0.022610</td>
+      <td>0.135443</td>
+      <td>-0.078084</td>
+      <td>0.010563</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>C(primary_genre)[T.Crime]</td>
+      <td>-0.240864</td>
+      <td>0.035621</td>
+      <td>0.000000</td>
+      <td>-0.310696</td>
+      <td>-0.171032</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>C(primary_genre)[T.Drama]</td>
+      <td>-0.171437</td>
+      <td>0.029953</td>
+      <td>0.000000</td>
+      <td>-0.230157</td>
+      <td>-0.112716</td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>C(primary_genre)[T.Horror]</td>
+      <td>0.247845</td>
+      <td>0.049935</td>
+      <td>0.000001</td>
+      <td>0.149951</td>
+      <td>0.345738</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>log_budget</td>
+      <td>0.902899</td>
+      <td>0.023322</td>
+      <td>0.000000</td>
+      <td>0.857179</td>
+      <td>0.948618</td>
+    </tr>
+  </tbody>
+</table>
+</div><div class="scroll" tabindex="0" role="region" aria-label="Text output; swipe horizontally"><pre>n = 5352 R-squared = 0.451856
+                            F            P&gt;F  df constraint  df denom
+Intercept           22.484447   2.173603e-06              1    5340.0
+C(runtime_bin)      19.377402   1.714388e-12              3    5340.0
+C(primary_genre)    25.931332   3.874964e-35              7    5340.0
+log_budget        1498.872367  3.118996e-289              1    5340.0
+An increase of 0.1 in a log10 coefficient corresponds to a revenue ratio of 10**0.1, not a 10% increase.
+</pre></div></section><section><h2>Analysis cell 7</h2><details><summary>Show Python code</summary><div class="scroll" tabindex="0" role="region" aria-label="Python code; swipe horizontally"><pre><code>bp_lm,bp_p,bp_f,bp_fp=het_breuschpagan(reg.resid,reg.model.exog)
+jb=stats.jarque_bera(reg.resid)
+print(&quot;Breusch-Pagan LM p:&quot;,bp_p,&quot;Jarque-Bera p:&quot;,jb.pvalue)
+fig,axs=plt.subplots(1,2,figsize=(11,4.5))
+axs[0].scatter(reg.fittedvalues,reg.resid,alpha=.2,s=8,color=&quot;#226B92&quot;)
+axs[0].axhline(0,color=&quot;#A54726&quot;,lw=1)
+axs[0].set(xlabel=&quot;Fitted log10(gross)&quot;,ylabel=&quot;Residual&quot;,title=&quot;Budget regression residuals vs fitted&quot;)
+sm.qqplot(reg.resid,line=&quot;s&quot;,ax=axs[1],marker=&quot;.&quot;,alpha=.35)
+axs[1].set_title(&quot;Budget regression normal Q-Q plot&quot;)
+fig.tight_layout();fig.savefig(OUT/&quot;regression_diagnostics.png&quot;,dpi=180);plt.show()
+# Sensitivity: add release year as a linear control; not an inflation adjustment.
+sensitivity=smf.ols(&quot;log_gross ~ C(runtime_bin) + C(primary_genre) + log_budget + year&quot;,reg_data).fit(cov_type=&quot;HC3&quot;)
+print(&quot;Sensitivity model with year: n&quot;,int(sensitivity.nobs),&quot;R2&quot;,sensitivity.rsquared)
+print(sensitivity.params.filter(like=&quot;runtime_bin&quot;))</code></pre></div></details><div class="scroll" tabindex="0" role="region" aria-label="Text output; swipe horizontally"><pre>Breusch-Pagan LM p: 1.0809047681262398e-60 Jarque-Bera p: 0.0
+</pre></div><figure><img src="regression_diagnostics.png" alt="Analysis figure 4; see the associated cell output and project explanation"><figcaption><a href="regression_diagnostics.png">Open full-size figure 4</a></figcaption></figure><div class="scroll" tabindex="0" role="region" aria-label="Text output; swipe horizontally"><pre>Sensitivity model with year: n 5352 R2 0.46934992846288637
+C(runtime_bin)[T.90-120]     0.075858
+C(runtime_bin)[T.120-150]    0.229085
+C(runtime_bin)[T.&gt;150]       0.329868
+dtype: float64
+</pre></div></section><section><h2>Analysis cell 8</h2><details><summary>Show Python code</summary><div class="scroll" tabindex="0" role="region" aria-label="Python code; swipe horizontally"><pre><code>summary={&quot;raw_n&quot;:len(raw),&quot;clean_n&quot;:len(clean),&quot;analysis_n&quot;:len(analysis),&quot;reg_n&quot;:len(reg_data),&quot;genres&quot;:len(valid),&quot;years&quot;:[int(raw.year.min()),int(raw.year.max())],&quot;clean_retention&quot;:len(clean)/len(raw)*100,&quot;analysis_retention&quot;:len(analysis)/len(raw)*100,&quot;reg_retention&quot;:len(reg_data)/len(raw)*100,&quot;runtime_F&quot;:float(a_rt.iloc[0][&quot;F&quot;]),&quot;runtime_p&quot;:float(a_rt.iloc[0][&quot;PR(&gt;F)&quot;]),&quot;genre_F&quot;:float(a_genre.iloc[0][&quot;F&quot;]),&quot;genre_p&quot;:float(a_genre.iloc[0][&quot;PR(&gt;F)&quot;]),&quot;interaction_F&quot;:float(f_inter),&quot;interaction_p&quot;:float(p_inter),&quot;interaction_df&quot;:int(df_inter),&quot;interaction_rank&quot;:int(np.linalg.matrix_rank(interaction.model.exog)),&quot;R2&quot;:float(reg.rsquared),&quot;BP_p&quot;:float(bp_p),&quot;JB_p&quot;:float(jb.pvalue),&quot;csv_sha256&quot;:hashlib.sha256(source.read_bytes()).hexdigest(),&quot;runtime_means&quot;:runtime_desc[&quot;mean&quot;].tolist(),&quot;runtime_counts&quot;:runtime_desc[&quot;count&quot;].tolist(),&quot;coef&quot;:coef.to_dict(orient=&quot;records&quot;),&quot;sensitivity_R2&quot;:float(sensitivity.rsquared)}
+(OUT/&quot;summary.json&quot;).write_text(json.dumps(summary,indent=2))
+print(&quot;Saved summary and evidence to&quot;,OUT.resolve())</code></pre></div></details><div class="scroll" tabindex="0" role="region" aria-label="Text output; swipe horizontally"><pre>Saved summary and evidence to D:\Codex\2026-11-27\referenced-chatgpt-conversation-this-is-an\work\portfolio-validation\analysis_outputs
+</pre></div></section></main></html>

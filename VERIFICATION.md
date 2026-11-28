@@ -13,4 +13,8 @@ A second fresh Python 3.12 environment was created. The published requirements.t
 
 Added ratio estimates [95% HC3 intervals]: 90–120: 1.1808 [1.0348, 1.3474]; 120–150: 1.6642 [1.4166, 1.9551]; >150: 1.9449 [1.4629, 2.5858]. Reference: ≤90 minutes. Intervals are transformed coefficient intervals, not individual prediction intervals.
 
-Pending human tasks: REVIEW_TASKS.md contains an actual-device navigation/readability test and a separate Python reproduction walkthrough. No follow-up replies are claimed yet.
+Human follow-up: the author has now supplied actual iPhone 13 / Safari and WeChat feedback. Main-page images and links passed that review; GitHub notebook table clipping was reported. The new analysis.html reader awaits a phone recheck. Human Python reproduction remains untested.
+
+## Reader and independent agent evidence
+
+AGENT_REPRODUCTION.md records a separate AI sub-agent run. analysis.html is generated from executed notebook outputs; 9 HTML tables and four figures are preserved. Per-region scrolling is implemented for tables and code. Real iPhone 13 feedback is recorded in PEER_REVIEW.md; rechecking the updated reader on that device is pending.
