@@ -18,14 +18,25 @@ Only this dataset is analysed. The Movies Dataset was a background reference, no
 
 Raw CSV is not redistributed here because its redistribution licence has not yet been independently verified. Review the provider's current terms before downloading and using it. No team photographs, student IDs, meeting records, private contact details, or full team documents are published in this repository. The site uses team-derived aggregate results with attribution. No blanket licence is asserted over teammates' work or third-party data.
 
+## Start here
+
+1. On this repository page, choose **Code → Download ZIP**, then extract it. Alternatively, clone the repository with Git.
+2. Open a terminal in the extracted folder containing `analysis.py` and `requirements.txt`.
+3. Download and extract `movies.csv` from the provider linked above; place it in this folder. A Kaggle sign-in may be required. Check the provider's terms before use.
+4. Follow the environment commands below. The tested route uses a manually obtained local CSV.
+5. Successful execution prints source rows **7,668**, regression **n=5,352**, and **R-squared ≈0.451856**, then saves results in `analysis_outputs/`.
+
 ## Run from a clean environment
 
 Tested on Windows / Python 3.12.14 on 28 November 2026. Use Python 3.12 and the pinned dependencies.
 
 ```sh
 python -m venv .venv
-# Windows:
+# Windows Command Prompt:
 .venv\Scripts\activate
+# Windows PowerShell alternative without activation:
+# .venv\Scripts\python.exe -m pip install -r requirements.txt
+# .venv\Scripts\python.exe analysis.py
 # macOS/Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 python analysis.py
@@ -33,7 +44,7 @@ python analysis.py
 
 Download `movies.csv` from the source above and place it beside `analysis.py`. If missing, the script attempts the provider's public archive endpoint. That fallback requires network access and may be subject to provider restrictions; manual download remains available. Check the printed SHA-256 against the snapshot above. The local-data route has been tested; automated download has not been tested in this verification run.
 
-The script writes four figures and numerical evidence into `analysis_outputs/`. Root-level PNG/CSV/JSON files are the verified website snapshot. Re-running changes the output folder; copy reviewed updated figures to the root to update the website. For Jupyter, open `analysis.ipynb` with the same environment and run all cells in order. The notebook is generated from the same script with verification outputs.
+The script writes four figures and numerical evidence into `analysis_outputs/`. Root-level PNG/CSV/JSON files are the verified website snapshot. Re-running changes the output folder; copy reviewed updated figures to the root to update the website. For Jupyter, open `analysis.ipynb` with the same environment and run all cells in order. The notebook is generated from the same script with verification outputs and four inline figures. To read it without installing anything, use its GitHub preview. To run interactively in VS Code, install its official Python and Jupyter extensions and select the `.venv` interpreter as the notebook kernel. A standalone Jupyter browser interface is not installed by this requirements file.
 
 ## Methods and findings
 
@@ -62,7 +73,7 @@ Source: same dataset; budget regression n=5,352. Diagnostics reveal remaining mo
 
 ## Limitations and status
 
-Observational associations cannot establish causation. Unequal groups and empty cells limit interaction interpretation. Missing positive budgets reduce regression coverage; residuals are heteroskedastic and non-normal. HC3 changes uncertainty estimation, not confounding or model fit. Revenues are nominal across years; adding year is not a full inflation adjustment. The source's gross-field coverage and comparability also depend on the provider. Analysis and site are prepared; real peer review and the corresponding improvement are pending.
+Observational associations cannot establish causation. Unequal groups and empty cells limit interaction interpretation. Missing positive budgets reduce regression coverage; residuals are heteroskedastic and non-normal. HC3 changes uncertainty estimation, not confounding or model fit. Revenues are nominal across years; adding year is not a full inflation adjustment. The source's gross-field coverage and comparability also depend on the provider. Analysis and site are prepared. Text/structure feedback was received on 28 November 2026 and addressed with a plain-language explanation and glossary; see PEER_REVIEW.md for scope and evidence.
 
 ## Reproducibility evidence
 
@@ -75,4 +86,6 @@ The full script was executed with local CSV in a newly created environment on 28
 
 ## Peer review
 
-Pending a real classmate review. Record the date, specific feedback, actual change and its commit URL in `PEER_REVIEW.md`. Do not mark this requirement complete before review occurs.
+Feedback received on 28 November 2026 identified the 1.66 ratio sentence as the main readability problem and suggested explaining log10, ANOVA and HC3. The website now splits the statistical statement into plain language, states the comparison groups and controls, and adds a glossary. [Review record](PEER_REVIEW.md) · [Improvement history](https://github.com/victorylzy-star/CISC7204-Data-Science-Portfolio/commits/main/).
+
+The supplied feedback explicitly used text/structure extraction. It does not establish a mobile visual test, successful link navigation or independent code reproduction.
